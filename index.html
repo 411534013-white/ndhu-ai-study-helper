@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 讀書重點整理與小測驗產生器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-primary: #1E3A5F;
+      --color-secondary: #2563EB;
+      --color-accent: #059669;
+      --color-accent-bg: #ECFDF5;
+      --color-bg: #F8FAFC;
+      --color-card: #FFFFFF;
+      --color-text: #0F172A;
+      --color-muted: #475569;
+      --color-border: #E2E8F0;
+      --color-soft: #F1F5F9;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.65;
+    }
+
+    header {
+      background: var(--color-card);
+      border-bottom: 1px solid var(--color-border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--color-primary);
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--color-accent-bg);
+      color: var(--color-accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--color-border);
+      background: var(--color-card);
+      color: var(--color-primary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .btn:hover { background: var(--color-soft); }
+    .btn:focus-visible, textarea:focus-visible, input:focus-visible {
+      outline: 2px solid var(--color-secondary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      border-color: var(--color-primary);
+    }
+    .btn-primary:hover { background: #162B47; }
+
+    .btn-accent {
+      background: var(--color-accent);
+      color: #FFFFFF;
+      border-color: var(--color-accent);
+    }
+    .btn-accent:hover { background: #047857; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+    }
+
+    .hero { margin-bottom: 22px; }
+    .hero h1 {
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+    .hero p {
+      color: var(--color-muted);
+      max-width: 760px;
+      font-size: 0.96rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub {
+      font-size: 0.88rem;
+      color: var(--color-muted);
+      margin-bottom: 14px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-btn:hover { border-color: var(--color-secondary); color: var(--color-secondary); }
+    .preset-btn.active {
+      background: var(--color-secondary);
+      color: #FFFFFF;
+      border-color: var(--color-secondary);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 250px;
+      padding: 12px 14px;
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--color-text);
+      background: var(--color-bg);
+      resize: vertical;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .api-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--color-soft);
+      border: 1px solid var(--color-border);
+      font-size: 0.84rem;
+    }
+
+    .api-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .api-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .api-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 7px 10px;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--color-border);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--color-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Summary points */
+    .summary-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-item {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-left: 4px solid var(--color-accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+    }
+
+    .kw-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .kw-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #DBEAFE;
+      color: #1E3A8A;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Quiz */
+    .quiz-card {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      color: var(--color-primary);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--color-border);
+      background: var(--color-card);
+      font-family: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .opt-btn:hover { border-color: var(--color-secondary); }
+    .opt-btn.correct {
+      background: #DCFCE7;
+      border-color: #16A34A;
+      color: #14532D;
+      font-weight: 600;
+    }
+    .opt-btn.wrong {
+      background: #FEE2E2;
+      border-color: #DC2626;
+      color: #7F1D1D;
+    }
+
+    .quiz-feedback {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--color-muted);
+    }
+
+    .score-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--color-accent-bg);
+      color: #065F46;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    /* Flashcards */
+    .flashcard {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 36px 24px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.2s;
+    }
+
+    .flashcard.flipped {
+      background: #FFFFFF;
+      color: var(--color-text);
+      border: 2px solid var(--color-primary);
+    }
+
+    .fc-hint {
+      font-size: 0.78rem;
+      opacity: 0.75;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .fc-main {
+      font-size: 1.15rem;
+      font-weight: 700;
+      max-width: 90%;
+    }
+
+    .fc-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .mode-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--color-muted);
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--color-border);
+      font-size: 0.85rem;
+      color: var(--color-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          <path d="M8 7h6" />
+          <path d="M8 11h8" />
+        </svg>
+        <span>AI 讀書重點整理與小測驗產生器</span>
+        <span class="badge">人工智慧概論AB 期末專題</span>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button type="button" class="btn" id="exportMdBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          匯出重點 Markdown
+        </button>
+        <a class="btn btn-primary" href="slides.html">專題簡報</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>貼上課堂筆記，一鍵生成「考前重點、翻轉閃卡與選擇題小測驗」</h1>
+      <p>
+        專為期末考複習打造：內建免連網、免 API Key 的<strong>關鍵句權重萃取與自動挖空出題引擎</strong>，可立即整理重點並出題考自己；若有 Gemini API Key 也可選用進階生成模式。
+      </p>
+    </section>
+
+    <section class="grid-2">
+      <!-- Left: Notes Input -->
+      <div class="card">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+          1. 貼上筆記或選課堂範例
+        </h2>
+        <p class="card-sub">可用「名詞：解釋」格式撰寫，或直接貼上課本／講義段落。</p>
+
+        <div class="presets" role="group" aria-label="筆記範例">
+          <button type="button" class="preset-btn active" data-sample="ai">範例：人工智慧概論</button>
+          <button type="button" class="preset-btn" data-sample="econ">範例：個體經濟學</button>
+          <button type="button" class="preset-btn" data-sample="it">範例：資訊科技查證</button>
+        </div>
+
+        <textarea id="notesInput" aria-label="課堂筆記輸入區"></textarea>
+
+        <div class="action-row">
+          <span class="mode-pill" id="engineStatus">目前模式：本機關鍵句萃取引擎（免 Key 即時生成）</span>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn" id="clearBtn">清空</button>
+            <button type="button" class="btn btn-accent" id="generateBtn">生成重點與測驗</button>
+          </div>
+        </div>
+
+        <details class="api-box">
+          <summary>進階選項：連接個人 Gemini API Key（選填，不填也可正常使用）</summary>
+          <p style="margin-top: 6px; color: var(--color-muted);">
+            若輸入 Google Gemini API Key，將呼叫 <code>gemini-2.5-flash</code> 生成更自然的理解型考題；Key 僅暫存於瀏覽器記憶體，不會上傳至任何第三方伺服器。
+          </p>
+          <div class="api-row">
+            <input type="password" id="geminiKeyInput" class="api-input" placeholder="貼上 AIza...（可留空）" aria-label="Gemini API Key" />
+          </div>
+        </details>
+      </div>
+
+      <!-- Right: Outputs -->
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="summaryTab" role="tab">考前重點整理</button>
+          <button type="button" class="tab-btn" data-tab="quizTab" role="tab">小測驗練習</button>
+          <button type="button" class="tab-btn" data-tab="flashTab" role="tab">記憶閃卡</button>
+        </div>
+
+        <!-- Tab 1: Summary -->
+        <div id="summaryTab" class="tab-panel active">
+          <p class="card-sub">系統依據句型定義、關鍵詞密度與重要性權重，自動濃縮核心重點：</p>
+          <ul class="summary-list" id="summaryList"></ul>
+          <div style="margin-top: 16px;">
+            <strong style="font-size: 0.88rem; color: var(--color-primary);">自動標記關鍵名詞</strong>
+            <div class="kw-wrap" id="kwWrap"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Quiz -->
+        <div id="quizTab" class="tab-panel">
+          <div class="score-bar">
+            <span id="quizScoreText">答對題數：0 / 0</span>
+            <button type="button" class="btn" id="resetQuizBtn" style="padding: 4px 10px; font-size: 0.8rem;">重新出題</button>
+          </div>
+          <div id="quizContainer"></div>
+        </div>
+
+        <!-- Tab 3: Flashcards -->
+        <div id="flashTab" class="tab-panel">
+          <p class="card-sub">點擊卡片翻面查看解釋，適合考前快速記憶專有名詞。</p>
+          <div class="flashcard" id="flashcardBox" tabindex="0" role="button" aria-label="翻轉閃卡">
+            <div class="fc-hint" id="fcHint">正面｜專有名詞（點擊翻面）</div>
+            <div class="fc-main" id="fcMain">請先生成重點</div>
+          </div>
+          <div class="fc-controls">
+            <button type="button" class="btn" id="fcPrevBtn">上一張</button>
+            <span id="fcCounter" style="font-size: 0.88rem; font-weight: 600; color: var(--color-muted);">1 / 1</span>
+            <button type="button" class="btn" id="fcNextBtn">下一張</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>課程：GC__6753AB 人工智慧概論AB（115上）期末專題</span>
+      <span>製作者：白承潤（411534013）｜純前端文字萃取與互動複習系統</span>
+    </footer>
+  </main>
+
+  <script>
+    const sampleNotes = {
+      ai: `監督式學習（Supervised Learning）：利用帶有正確答案標籤的資料進行訓練，常見任務包含分類與迴歸。
+非監督式學習（Unsupervised Learning）：資料沒有事先標記答案，讓模型自行找出資料中的群聚結構或關聯性。
+過擬合（Overfitting）：模型把訓練資料背得太熟，連雜訊也學進去，導致遇到沒看過的測試資料時準確率反而下降。
+訓練集與測試集切分：為了客觀評估模型表現，必須將資料分成訓練集與測試集，避免「既當球員又當裁判」。
+Teachable Machine：Google 提供的免寫程式工具，可以用攝影機或圖片快速訓練影像、聲音或姿勢分類模型。
+神經網路（Neural Network）：模仿人腦神經元連結運作的模型架構，MobileNet 就是適合在手機與瀏覽器執行的輕量級卷積神經網路。`,
+      econ: `需求法則（Law of Demand）：在其他條件不變的情況下，商品價格上升時，消費者對該商品的需求量會下降，兩者呈現反向關係。
+供給法則（Law of Supply）：在其他條件不變下，商品價格上升時，生產者願意提供的供給量會增加，呈現正向關係。
+市場均衡（Market Equilibrium）：供給量等於需求量時的狀態，此時的價格稱為均衡價格，市場上既沒有超額供給也沒有超額需求。
+機會成本（Opportunity Cost）：做出某項選擇時，所必須放棄的其他替代方案中價值最高的那一項。
+需求價格彈性（Price Elasticity of Demand）：用來衡量價格變動百分之一時，需求量會變動多少百分比的敏感程度；民生必需品的彈性通常較小。
+邊際效用遞減法則：隨著消費同一種商品的數量持續增加，每多消費一單位所帶來的額外滿足感會逐漸減少。`,
+      it: `資訊查證（Fact-Checking）：閱讀網路新聞或 AI 生成內容時，應追溯原始出處、核對官方數據並尋找反面觀點。
+AI 幻覺（AI Hallucination）：大型語言模型有時會以非常流暢的語氣編造不存在的文獻、DOI 或數據，因此引用前必須人工查核。
+BibTeX（.bib）：搭配 Zotero 與 LaTeX 使用的文獻管理格式，可以統一儲存作者、年份、標題與 DOI 資訊。
+誤導性圖表（Misleading Chart）：常見手法包括截斷 Y 軸（不從 0 開始）或雙軸比例失真，容易誇大成長或衰退幅度。
+版本控制（Git）：記錄每次修改的歷史快照（commit），就算改壞了也能隨時回到上一版，並透過 push 同步到 GitHub。
+台灣開放資料（Open Data）：政府公開的結構化數據（如 CSV 或 JSON），可下載後整併分析並標明來源。`
+    };
+
+    const notesInput = document.getElementById('notesInput');
+    const summaryList = document.getElementById('summaryList');
+    const kwWrap = document.getElementById('kwWrap');
+    const quizContainer = document.getElementById('quizContainer');
+    const quizScoreText = document.getElementById('quizScoreText');
+    const engineStatus = document.getElementById('engineStatus');
+    const geminiKeyInput = document.getElementById('geminiKeyInput');
+
+    let currentStudyData = { summary: [], keywords: [], quizzes: [], flashcards: [] };
+    let quizAnswers = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    // Local extractive study generator (works 100% offline with zero API key)
+    function buildLocalStudyPack(rawText) {
+      const lines = rawText
+        .split(/\r?\n|(?<=[。！？])/)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 6);
+
+      const pairs = [];
+      const fallbackSentences = [];
+
+      lines.forEach((line) => {
+        const clean = line.replace(/^[-*•\d.\s]+/, '').trim();
+        const colonIdx = clean.search(/[:：]/);
+        if (colonIdx > 0 && colonIdx < 28) {
+          const term = clean.slice(0, colonIdx).trim();
+          const def = clean.slice(colonIdx + 1).trim();
+          if (term && def.length >= 4) {
+            pairs.push({ term, def, full: clean });
+            return;
+          }
+        }
+        fallbackSentences.push(clean);
+      });
+
+      // Rank sentences by keyword/length salience if needed
+      const summary = [];
+      pairs.forEach((p) => summary.push(`<strong>${escapeHtml(p.term)}</strong>：${escapeHtml(p.def)}`));
+      fallbackSentences.slice(0, Math.max(0, 6 - summary.length)).forEach((s) => {
+        summary.push(escapeHtml(s));
+      });
+
+      const keywords = pairs.map((p) => p.term);
+      if (keywords.length === 0) {
+        const matches = rawText.match(/[A-Za-z][A-Za-z0-9\s-]{2,20}|[\u4e00-\u9fa5]{2,6}(?=（|是|為|指)/g) || [];
+        matches.slice(0, 6).forEach((m) => {
+          if (!keywords.includes(m.trim())) keywords.push(m.trim());
+        });
+      }
+
+      // Build flashcards
+      const flashcards = pairs.length > 0
+        ? pairs.map((p) => ({ front: p.term, back: p.def }))
+        : lines.slice(0, 5).map((l, i) => ({ front: `重點概念 #${i + 1}`, back: l }));
+
+      // Build multiple-choice quizzes
+      const quizzes = [];
+      if (pairs.length >= 2) {
+        pairs.slice(0, 5).forEach((target, idx) => {
+          const distractors = pairs
+            .filter((_, i) => i !== idx)
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3)
+            .map((p) => p.term);
+          const options = [target.term, ...distractors].sort(() => Math.random() - 0.5);
+          quizzes.push({
+            question: `下列哪一個概念符合這個描述：「${target.def}」？`,
+            options,
+            answer: target.term,
+            explanation: `${target.term}：${target.def}`
+          });
+        });
+      } else {
+        // Fallback fill-in-the-blank style MCQ from sentences
+        lines.slice(0, 4).forEach((line) => {
+          const words = line.match(/[\u4e00-\u9fa5A-Za-z0-9]{2,8}/g) || [];
+          const pick = words.find((w) => w.length >= 3) || words[0];
+          if (!pick) return;
+          const masked = line.replace(pick, '（ ＿＿＿＿ ）');
+          const pool = ['演算法', '資料集', '模型訓練', '資訊查證', '統計分析', '系統設計'].filter((x) => x !== pick);
+          const options = [pick, ...pool.slice(0, 3)].sort(() => Math.random() - 0.5);
+          quizzes.push({
+            question: `請選出最適合填入空格的詞彙：${masked}`,
+            options,
+            answer: pick,
+            explanation: `原句重點：${line}`
+          });
+        });
+      }
+
+      return { summary, keywords, quizzes, flashcards };
+    }
+
+    async function buildGeminiStudyPack(rawText, apiKey) {
+      const prompt = `請把以下學生的課堂筆記整理為繁體中文 JSON（不要加 markdown 圍欄），格式為：
+{"summary":["重點1","重點2"],"keywords":["關鍵詞1"],"quizzes":[{"question":"題目","options":["選項A","選項B","選項C","選項D"],"answer":"正確選項文字","explanation":"簡短解析"}],"flashcards":[{"front":"名詞","back":"解釋"}]}
+請產生 4-6 條重點、4-5 題選擇題、4-6 張閃卡。筆記如下：\n${rawText}`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) throw new Error('API request failed');
+      const json = await res.json();
+      const text = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = text.replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+      return {
+        summary: (parsed.summary || []).map((s) => escapeHtml(s)),
+        keywords: parsed.keywords || [],
+        quizzes: parsed.quizzes || [],
+        flashcards: parsed.flashcards || []
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderStudyPack() {
+      // Summary
+      summaryList.innerHTML = '';
+      if (currentStudyData.summary.length === 0) {
+        summaryList.innerHTML = '<li class="summary-item">請先輸入筆記內容再點擊生成。</li>';
+      } else {
+        currentStudyData.summary.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'summary-item';
+          li.innerHTML = item;
+          summaryList.appendChild(li);
+        });
+      }
+
+      // Keywords
+      kwWrap.innerHTML = '';
+      currentStudyData.keywords.forEach((kw) => {
+        const span = document.createElement('span');
+        span.className = 'kw-chip';
+        span.textContent = kw;
+        kwWrap.appendChild(span);
+      });
+
+      // Quizzes
+      quizAnswers = {};
+      renderQuizzes();
+
+      // Flashcards
+      fcIndex = 0;
+      fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderQuizzes() {
+      quizContainer.innerHTML = '';
+      const totalQ = currentStudyData.quizzes.length;
+      if (totalQ === 0) {
+        quizScoreText.textContent = '答對題數：0 / 0';
+        quizContainer.innerHTML = '<p class="card-sub">筆記內容太短，請輸入至少 2 句以上再出題。</p>';
+        return;
+      }
+
+      const correctCount = Object.values(quizAnswers).filter((v) => v.isCorrect).length;
+      quizScoreText.textContent = `答對題數：${correctCount} / ${totalQ}`;
+
+      currentStudyData.quizzes.forEach((q, qIdx) => {
+        const box = document.createElement('div');
+        box.className = 'quiz-card';
+
+        const qTitle = document.createElement('div');
+        qTitle.className = 'quiz-q';
+        qTitle.textContent = `Q${qIdx + 1}. ${q.question}`;
+        box.appendChild(qTitle);
+
+        const optWrap = document.createElement('div');
+        optWrap.className = 'quiz-options';
+
+        const answered = quizAnswers[qIdx];
+        q.options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn';
+          btn.textContent = opt;
+          if (answered) {
+            btn.disabled = true;
+            if (opt === q.answer) btn.classList.add('correct');
+            else if (opt === answered.chosen && !answered.isCorrect) btn.classList.add('wrong');
+          }
+          btn.addEventListener('click', () => {
+            quizAnswers[qIdx] = { chosen: opt, isCorrect: opt === q.answer };
+            renderQuizzes();
+          });
+          optWrap.appendChild(btn);
+        });
+        box.appendChild(optWrap);
+
+        if (answered) {
+          const fb = document.createElement('div');
+          fb.className = 'quiz-feedback';
+          fb.textContent = answered.isCorrect
+            ? `答對了！${q.explanation}`
+            : `再看一次重點：${q.explanation}`;
+          box.appendChild(fb);
+        }
+
+        quizContainer.appendChild(box);
+      });
+    }
+
+    function renderFlashcard() {
+      const list = currentStudyData.flashcards;
+      const box = document.getElementById('flashcardBox');
+      const hint = document.getElementById('fcHint');
+      const main = document.getElementById('fcMain');
+      const counter = document.getElementById('fcCounter');
+
+      if (!list || list.length === 0) {
+        box.classList.remove('flipped');
+        hint.textContent = '無閃卡資料';
+        main.textContent = '請先輸入筆記並點擊生成';
+        counter.textContent = '0 / 0';
+        return;
+      }
+
+      const card = list[fcIndex];
+      box.classList.toggle('flipped', fcFlipped);
+      hint.textContent = fcFlipped ? '背面｜重點解釋（點擊翻回正面）' : '正面｜專有名詞（點擊翻面）';
+      main.textContent = fcFlipped ? card.back : card.front;
+      counter.textContent = `${fcIndex + 1} / ${list.length}`;
+    }
+
+    async function handleGenerate() {
+      const text = notesInput.value.trim();
+      const apiKey = geminiKeyInput.value.trim();
+
+      if (!text) {
+        currentStudyData = { summary: [], keywords: [], quizzes: [], flashcards: [] };
+        renderStudyPack();
+        return;
+      }
+
+      if (apiKey) {
+        engineStatus.textContent = '正在使用 Gemini API 生成重點與題目...';
+        try {
+          currentStudyData = await buildGeminiStudyPack(text, apiKey);
+          engineStatus.textContent = '目前模式：Gemini 2.5 Flash 生成完成';
+          renderStudyPack();
+          return;
+        } catch (err) {
+          engineStatus.textContent = 'Gemini API 呼叫失敗，已自動切換為本機萃取引擎';
+        }
+      } else {
+        engineStatus.textContent = '目前模式：本機關鍵句萃取引擎（免 Key 即時生成）';
+      }
+
+      currentStudyData = buildLocalStudyPack(text);
+      renderStudyPack();
+    }
+
+    // Event bindings
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        notesInput.value = sampleNotes[btn.dataset.sample];
+        handleGenerate();
+      });
+    });
+
+    document.getElementById('generateBtn').addEventListener('click', handleGenerate);
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+      notesInput.value = '';
+      handleGenerate();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.getElementById('resetQuizBtn').addEventListener('click', () => {
+      handleGenerate();
+    });
+
+    document.getElementById('flashcardBox').addEventListener('click', () => {
+      if (currentStudyData.flashcards.length === 0) return;
+      fcFlipped = !fcFlipped;
+      renderFlashcard();
+    });
+
+    document.getElementById('flashcardBox').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fcFlipped = !fcFlipped;
+        renderFlashcard();
+      }
+    });
+
+    document.getElementById('fcPrevBtn').addEventListener('click', () => {
+      const len = currentStudyData.flashcards.length;
+      if (!len) return;
+      fcIndex = (fcIndex - 1 + len) % len;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcNextBtn').addEventListener('click', () => {
+      const len = currentStudyData.flashcards.length;
+      if (!len) return;
+      fcIndex = (fcIndex + 1) % len;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('exportMdBtn').addEventListener('click', () => {
+      const strip = (html) => html.replace(/<[^>]+>/g, '');
+      const md = [
+        '# 考前讀書重點整理',
+        '',
+        '## 關鍵名詞',
+        currentStudyData.keywords.map((k) => `- ${k}`).join('\n'),
+        '',
+        '## 整理重點',
+        currentStudyData.summary.map((s) => `- ${strip(s)}`).join('\n'),
+        '',
+        '## 自我測驗題目',
+        currentStudyData.quizzes.map((q, i) => `${i + 1}. ${q.question}\n   - 正確答案：${q.answer}`).join('\n')
+      ].join('\n');
+
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'study-summary.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // Init
+    notesInput.value = sampleNotes.ai;
+    handleGenerate();
+  </script>
+</body>
+</html>
