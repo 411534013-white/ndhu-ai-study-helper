@@ -478,9 +478,9 @@
         <p class="card-sub">可用「名詞：解釋」格式撰寫，或直接貼上課本／講義段落。</p>
 
         <div class="presets" role="group" aria-label="筆記範例">
-          <button type="button" class="preset-btn active" data-sample="ai">範例：人工智慧概論</button>
+          <button type="button" class="preset-btn active" data-sample="calc">範例：微積分</button>
           <button type="button" class="preset-btn" data-sample="econ">範例：個體經濟學</button>
-          <button type="button" class="preset-btn" data-sample="it">範例：資訊科技查證</button>
+          <button type="button" class="preset-btn" data-sample="acct">範例：會計學</button>
         </div>
 
         <textarea id="notesInput" aria-label="課堂筆記輸入區"></textarea>
@@ -555,24 +555,24 @@
 
   <script>
     const sampleNotes = {
-      ai: `監督式學習（Supervised Learning）：利用帶有正確答案標籤的資料進行訓練，常見任務包含分類與迴歸。
-非監督式學習（Unsupervised Learning）：資料沒有事先標記答案，讓模型自行找出資料中的群聚結構或關聯性。
-過擬合（Overfitting）：模型把訓練資料背得太熟，連雜訊也學進去，導致遇到沒看過的測試資料時準確率反而下降。
-訓練集與測試集切分：為了客觀評估模型表現，必須將資料分成訓練集與測試集，避免「既當球員又當裁判」。
-Teachable Machine：Google 提供的免寫程式工具，可以用攝影機或圖片快速訓練影像、聲音或姿勢分類模型。
-神經網路（Neural Network）：模仿人腦神經元連結運作的模型架構，MobileNet 就是適合在手機與瀏覽器執行的輕量級卷積神經網路。`,
+      calc: `極限（Limit）：描述當自變數趨近某個值時，函數值的逼近趨勢，是微積分建立連續與微分的基礎。
+導數（Derivative）：函數在某一點的瞬時變化率，幾何意義上代表該點切線的斜率。
+連鎖律（Chain Rule）：計算合成函數微分的核心法則，做法是先對外層函數微分，再乘上內層函數的導數。
+連續性（Continuity）：函數在某一點滿足「該點有定義、極限存在、且極限值等於函數值」三個條件時稱為連續。
+定積分（Definite Integral）：用來計算函數曲線與 x 軸之間的有向面積，可透過反導數計算。
+微積分基本定理（Fundamental Theorem of Calculus）：建立微分與積分之間的互逆關係，將定積分計算轉化為求反導數的差值。`,
       econ: `需求法則（Law of Demand）：在其他條件不變的情況下，商品價格上升時，消費者對該商品的需求量會下降，兩者呈現反向關係。
 供給法則（Law of Supply）：在其他條件不變下，商品價格上升時，生產者願意提供的供給量會增加，呈現正向關係。
 市場均衡（Market Equilibrium）：供給量等於需求量時的狀態，此時的價格稱為均衡價格，市場上既沒有超額供給也沒有超額需求。
 機會成本（Opportunity Cost）：做出某項選擇時，所必須放棄的其他替代方案中價值最高的那一項。
 需求價格彈性（Price Elasticity of Demand）：用來衡量價格變動百分之一時，需求量會變動多少百分比的敏感程度；民生必需品的彈性通常較小。
 邊際效用遞減法則：隨著消費同一種商品的數量持續增加，每多消費一單位所帶來的額外滿足感會逐漸減少。`,
-      it: `資訊查證（Fact-Checking）：閱讀網路新聞或 AI 生成內容時，應追溯原始出處、核對官方數據並尋找反面觀點。
-AI 幻覺（AI Hallucination）：大型語言模型有時會以非常流暢的語氣編造不存在的文獻、DOI 或數據，因此引用前必須人工查核。
-BibTeX（.bib）：搭配 Zotero 與 LaTeX 使用的文獻管理格式，可以統一儲存作者、年份、標題與 DOI 資訊。
-誤導性圖表（Misleading Chart）：常見手法包括截斷 Y 軸（不從 0 開始）或雙軸比例失真，容易誇大成長或衰退幅度。
-版本控制（Git）：記錄每次修改的歷史快照（commit），就算改壞了也能隨時回到上一版，並透過 push 同步到 GitHub。
-台灣開放資料（Open Data）：政府公開的結構化數據（如 CSV 或 JSON），可下載後整併分析並標明來源。`
+      acct: `會計恆等式（Accounting Equation）：資產等於負債加上權益，是編製資產負債表與複式簿記的基礎。
+借貸法則（Debit and Credit Rules）：資產與費損增加記借方、減少記貸方；負債、權益與收益增加記貸方、減少記借方。
+權責發生制（Accrual Basis）：收入於賺得時認列、費用於發生時認列，而非僅依現金收付時間點入帳。
+試算表（Trial Balance）：定期彙總所有總分類帳科目的借貸餘額，用來檢查借方總額是否等於貸方總額。
+損益表（Income Statement）：報導企業在特定期間內的收入、費用與本期淨利或淨損的財務報表。
+資產負債表（Balance Sheet）：反映企業在特定時點所擁有的資產、負債與股東權益狀況的靜態報表。`
     };
 
     const notesInput = document.getElementById('notesInput');
@@ -926,7 +926,7 @@ BibTeX（.bib）：搭配 Zotero 與 LaTeX 使用的文獻管理格式，可以�
     });
 
     // Init
-    notesInput.value = sampleNotes.ai;
+    notesInput.value = sampleNotes.calc;
     handleGenerate();
   </script>
 </body>
