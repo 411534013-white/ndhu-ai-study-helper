@@ -3,16 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 讀書重點整理與小測驗產生器</title>
+  <title>AI 讀書重點整理與多元小測驗產生器</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --color-primary: #1E3A5F;
       --color-secondary: #2563EB;
       --color-accent: #059669;
       --color-accent-bg: #ECFDF5;
+      --color-warn: #B45309;
+      --color-warn-bg: #FEF3C7;
+      --color-danger: #DC2626;
+      --color-danger-bg: #FEE2E2;
       --color-bg: #F8FAFC;
       --color-card: #FFFFFF;
       --color-text: #0F172A;
@@ -40,7 +45,7 @@
     }
 
     .header-inner {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 14px 20px;
       display: flex;
@@ -105,32 +110,37 @@
     }
     .btn-accent:hover { background: #047857; }
 
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
     .container {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 26px 20px 64px;
+      padding: 24px 20px 64px;
     }
 
     .hero { margin-bottom: 22px; }
     .hero h1 {
-      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
       color: var(--color-primary);
       margin-bottom: 6px;
     }
     .hero p {
       color: var(--color-muted);
-      max-width: 760px;
+      max-width: 820px;
       font-size: 0.96rem;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 0.95fr 1.05fr;
+      grid-template-columns: 0.9fr 1.1fr;
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 920px) {
       .grid-2 { grid-template-columns: 1fr; }
     }
 
@@ -160,12 +170,12 @@
     .presets {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 12px;
     }
 
     .preset-btn {
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--color-border);
       background: var(--color-bg);
@@ -186,12 +196,12 @@
 
     textarea {
       width: 100%;
-      min-height: 250px;
+      min-height: 270px;
       padding: 12px 14px;
       border: 1px solid var(--color-border);
       border-radius: 10px;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       line-height: 1.65;
       color: var(--color-text);
       background: var(--color-bg);
@@ -203,12 +213,28 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       margin-top: 12px;
     }
 
+    .upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--color-secondary);
+      color: var(--color-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #EFF6FF;
+    }
+
+    .upload-label:hover { background: #DBEAFE; }
+
     .api-box {
-      margin-top: 16px;
+      margin-top: 14px;
       padding: 12px 14px;
       border-radius: 10px;
       background: var(--color-soft);
@@ -229,15 +255,15 @@
       flex-wrap: wrap;
     }
 
-    .api-input {
-      flex: 1;
-      min-width: 200px;
+    .api-input, .cloze-input {
       padding: 7px 10px;
       border: 1px solid var(--color-border);
       border-radius: 8px;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
     }
+
+    .api-input { flex: 1; min-width: 200px; }
 
     /* Tabs */
     .tabs {
@@ -250,17 +276,19 @@
     }
 
     .tab-btn {
-      padding: 7px 14px;
+      padding: 7px 12px;
       border-radius: 8px;
       border: none;
-      background: transparent;
+      background: var(--color-soft);
       color: var(--color-muted);
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s;
     }
 
+    .tab-btn:hover { color: var(--color-primary); }
     .tab-btn.active {
       background: var(--color-primary);
       color: #FFFFFF;
@@ -275,6 +303,9 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 4px;
     }
 
     .summary-item {
@@ -283,14 +314,32 @@
       border-left: 4px solid var(--color-accent);
       border-radius: 8px;
       padding: 10px 14px;
-      font-size: 0.92rem;
+      font-size: 0.91rem;
     }
+
+    .salience-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .salience-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .salience-high { background: #DCFCE7; color: #166534; }
+    .salience-mid { background: #DBEAFE; color: #1E40AF; }
+    .salience-low { background: #F1F5F9; color: #475569; }
 
     .kw-wrap {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
+      gap: 7px;
+      margin-top: 10px;
     }
 
     .kw-chip {
@@ -298,11 +347,17 @@
       border-radius: 999px;
       background: #DBEAFE;
       color: #1E3A8A;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 600;
     }
 
-    /* Quiz */
+    /* Quiz / Cloze / TF */
+    .quiz-list {
+      max-height: 450px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
     .quiz-card {
       background: var(--color-bg);
       border: 1px solid var(--color-border);
@@ -313,7 +368,7 @@
 
     .quiz-q {
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       margin-bottom: 10px;
       color: var(--color-primary);
     }
@@ -322,6 +377,12 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
+    }
+
+    .tf-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
     .opt-btn {
@@ -336,7 +397,7 @@
       transition: all 0.15s;
     }
 
-    .opt-btn:hover { border-color: var(--color-secondary); }
+    .opt-btn:hover:not(:disabled) { border-color: var(--color-secondary); }
     .opt-btn.correct {
       background: #DCFCE7;
       border-color: #16A34A;
@@ -364,9 +425,20 @@
       background: var(--color-accent-bg);
       color: #065F46;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
+
+    .cloze-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .cloze-input { flex: 1; min-width: 170px; background: #FFFFFF; }
 
     /* Flashcards */
     .flashcard {
@@ -374,7 +446,7 @@
       color: #FFFFFF;
       border-radius: 14px;
       padding: 36px 24px;
-      min-height: 200px;
+      min-height: 210px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -393,7 +465,7 @@
 
     .fc-hint {
       font-size: 0.78rem;
-      opacity: 0.75;
+      opacity: 0.78;
       margin-bottom: 10px;
       font-weight: 600;
     }
@@ -401,15 +473,51 @@
     .fc-main {
       font-size: 1.15rem;
       font-weight: 700;
-      max-width: 90%;
+      max-width: 92%;
     }
 
     .fc-controls {
       display: flex;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-top: 14px;
+    }
+
+    /* Diagnostic section */
+    .stats-section {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .stats-section { grid-template-columns: 1fr; }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .kpi-box {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label { font-size: 0.78rem; color: var(--color-muted); font-weight: 600; }
+    .kpi-val { font-size: 1.3rem; font-weight: 700; color: var(--color-primary); }
+
+    .chart-box {
+      position: relative;
+      height: 230px;
+      margin-top: 10px;
     }
 
     .mode-pill {
@@ -440,18 +548,11 @@
           <path d="M8 7h6" />
           <path d="M8 11h8" />
         </svg>
-        <span>AI 讀書重點整理與小測驗產生器</span>
+        <span>AI 讀書重點整理與多元小測驗產生器</span>
         <span class="badge">人工智慧概論AB 期末專題</span>
       </div>
-      <div style="display: flex; gap: 10px; align-items: center;">
-        <button type="button" class="btn" id="exportMdBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          匯出重點 Markdown
-        </button>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <button type="button" class="btn" id="exportMdBtn">匯出重點 Markdown</button>
         <a class="btn btn-primary" href="slides.html">專題簡報</a>
       </div>
     </div>
@@ -459,9 +560,9 @@
 
   <main class="container">
     <section class="hero">
-      <h1>貼上課堂筆記，一鍵生成「考前重點、翻轉閃卡與選擇題小測驗」</h1>
+      <h1>貼上或匯入筆記，一鍵生成「重點權重、選擇／填空／是非測驗與記憶閃卡」</h1>
       <p>
-        專為期末考複習打造：內建免連網、免 API Key 的<strong>關鍵句權重萃取與自動挖空出題引擎</strong>，可立即整理重點並出題考自己；若有 Gemini API Key 也可選用進階生成模式。
+        內建 <strong>6 大常見大一科目題庫</strong> 與 <strong>本機 TF-IDF 關鍵句權重演算法</strong>，免連網、免 API Key 即可自動拆解概念並生成 5 種複習模式與學習診斷圖表。
       </p>
     </section>
 
@@ -473,30 +574,39 @@
             <path d="M12 20h9" />
             <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
           </svg>
-          1. 貼上筆記或選課堂範例
+          1. 選擇科目題庫或貼上／上傳筆記
         </h2>
-        <p class="card-sub">可用「名詞：解釋」格式撰寫，或直接貼上課本／講義段落。</p>
+        <p class="card-sub">支援 6 科完整複習範例，也可貼入自己的筆記或上傳 <code>.txt</code> / <code>.md</code>。</p>
 
-        <div class="presets" role="group" aria-label="筆記範例">
-          <button type="button" class="preset-btn active" data-sample="calc">範例：微積分</button>
-          <button type="button" class="preset-btn" data-sample="econ">範例：個體經濟學</button>
-          <button type="button" class="preset-btn" data-sample="acct">範例：會計學</button>
+        <div class="presets" role="group" aria-label="筆記範例科目">
+          <button type="button" class="preset-btn active" data-sample="calc">微積分</button>
+          <button type="button" class="preset-btn" data-sample="econ">個體經濟學</button>
+          <button type="button" class="preset-btn" data-sample="acct">會計學</button>
+          <button type="button" class="preset-btn" data-sample="stats">統計學基礎</button>
+          <button type="button" class="preset-btn" data-sample="ai">人工智慧概念</button>
+          <button type="button" class="preset-btn" data-sample="eng">英文核心字彙</button>
         </div>
 
         <textarea id="notesInput" aria-label="課堂筆記輸入區"></textarea>
 
         <div class="action-row">
-          <span class="mode-pill" id="engineStatus">目前模式：本機關鍵句萃取引擎（免 Key 即時生成）</span>
+          <label class="upload-label" for="noteFileInput">
+            匯入 .txt / .md 筆記
+            <input type="file" id="noteFileInput" accept=".txt,.md,.csv" style="display: none;" />
+          </label>
           <div style="display: flex; gap: 8px;">
             <button type="button" class="btn" id="clearBtn">清空</button>
-            <button type="button" class="btn btn-accent" id="generateBtn">生成重點與測驗</button>
+            <button type="button" class="btn btn-accent" id="generateBtn">分析並生成測驗</button>
           </div>
+        </div>
+        <div style="margin-top: 8px;">
+          <span class="mode-pill" id="engineStatus">目前模式：本機 TF-IDF 權重萃取引擎（免 Key 即時生成）</span>
         </div>
 
         <details class="api-box">
-          <summary>進階選項：連接個人 Gemini API Key（選填，不填也可正常使用）</summary>
+          <summary>進階選項：連接個人 Gemini API Key（選填，不填也可完整使用）</summary>
           <p style="margin-top: 6px; color: var(--color-muted);">
-            若輸入 Google Gemini API Key，將呼叫 <code>gemini-2.5-flash</code> 生成更自然的理解型考題；Key 僅暫存於瀏覽器記憶體，不會上傳至任何第三方伺服器。
+            若輸入 Google Gemini API Key，將呼叫 <code>gemini-2.5-flash</code> 生成更進階的情境理解考題；Key 僅暫存於瀏覽器記憶體。
           </p>
           <div class="api-row">
             <input type="password" id="geminiKeyInput" class="api-input" placeholder="貼上 AIza...（可留空）" aria-label="Gemini API Key" />
@@ -504,194 +614,208 @@
         </details>
       </div>
 
-      <!-- Right: Outputs -->
+      <!-- Right: 5 Study Modes -->
       <div class="card">
         <div class="tabs" role="tablist">
-          <button type="button" class="tab-btn active" data-tab="summaryTab" role="tab">考前重點整理</button>
-          <button type="button" class="tab-btn" data-tab="quizTab" role="tab">小測驗練習</button>
-          <button type="button" class="tab-btn" data-tab="flashTab" role="tab">記憶閃卡</button>
+          <button type="button" class="tab-btn active" data-tab="summaryTab" role="tab">1. 重點權重</button>
+          <button type="button" class="tab-btn" data-tab="quizTab" role="tab">2. 選擇題</button>
+          <button type="button" class="tab-btn" data-tab="clozeTab" role="tab">3. 填空挑戰</button>
+          <button type="button" class="tab-btn" data-tab="tfTab" role="tab">4. 是非快答</button>
+          <button type="button" class="tab-btn" data-tab="flashTab" role="tab">5. 記憶閃卡</button>
         </div>
 
         <!-- Tab 1: Summary -->
         <div id="summaryTab" class="tab-panel active">
-          <p class="card-sub">系統依據句型定義、關鍵詞密度與重要性權重，自動濃縮核心重點：</p>
+          <p class="card-sub">依據關鍵詞詞頻與定義結構自動計算重要度，優先複習「必考核心」項目：</p>
           <ul class="summary-list" id="summaryList"></ul>
-          <div style="margin-top: 16px;">
-            <strong style="font-size: 0.88rem; color: var(--color-primary);">自動標記關鍵名詞</strong>
+          <div style="margin-top: 14px;">
+            <strong style="font-size: 0.88rem; color: var(--color-primary);">自動標記核心名詞</strong>
             <div class="kw-wrap" id="kwWrap"></div>
           </div>
         </div>
 
-        <!-- Tab 2: Quiz -->
+        <!-- Tab 2: MCQ Quiz -->
         <div id="quizTab" class="tab-panel">
           <div class="score-bar">
-            <span id="quizScoreText">答對題數：0 / 0</span>
-            <button type="button" class="btn" id="resetQuizBtn" style="padding: 4px 10px; font-size: 0.8rem;">重新出題</button>
+            <span id="quizScoreText">選擇題答對：0 / 0</span>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn btn-sm" id="retryWrongBtn">只重練錯題</button>
+              <button type="button" class="btn btn-sm" id="resetQuizBtn">重新出題</button>
+            </div>
           </div>
-          <div id="quizContainer"></div>
+          <div class="quiz-list" id="quizContainer"></div>
         </div>
 
-        <!-- Tab 3: Flashcards -->
+        <!-- Tab 3: Cloze Fill-in-the-blank -->
+        <div id="clozeTab" class="tab-panel">
+          <div class="score-bar">
+            <span id="clozeScoreText">填空題答對：0 / 0</span>
+            <button type="button" class="btn btn-sm" id="resetClozeBtn">重設填空題</button>
+          </div>
+          <div class="quiz-list" id="clozeContainer"></div>
+        </div>
+
+        <!-- Tab 4: True/False -->
+        <div id="tfTab" class="tab-panel">
+          <div class="score-bar">
+            <span id="tfScoreText">是非題答對：0 / 0</span>
+            <button type="button" class="btn btn-sm" id="resetTfBtn">重新出是非題</button>
+          </div>
+          <div class="quiz-list" id="tfContainer"></div>
+        </div>
+
+        <!-- Tab 5: Flashcards -->
         <div id="flashTab" class="tab-panel">
-          <p class="card-sub">點擊卡片翻面查看解釋，適合考前快速記憶專有名詞。</p>
+          <div class="score-bar">
+            <span id="fcMasterText">閃卡已熟記：0 / 0</span>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn btn-sm" id="fcShuffleBtn">隨機洗牌</button>
+              <button type="button" class="btn btn-sm" id="fcResetMasterBtn">重設熟記</button>
+            </div>
+          </div>
           <div class="flashcard" id="flashcardBox" tabindex="0" role="button" aria-label="翻轉閃卡">
             <div class="fc-hint" id="fcHint">正面｜專有名詞（點擊翻面）</div>
             <div class="fc-main" id="fcMain">請先生成重點</div>
           </div>
           <div class="fc-controls">
-            <button type="button" class="btn" id="fcPrevBtn">上一張</button>
-            <span id="fcCounter" style="font-size: 0.88rem; font-weight: 600; color: var(--color-muted);">1 / 1</span>
-            <button type="button" class="btn" id="fcNextBtn">下一張</button>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button type="button" class="btn btn-sm" id="fcPrevBtn">上一張</button>
+              <span id="fcCounter" style="font-size: 0.88rem; font-weight: 600; color: var(--color-muted);">1 / 1</span>
+              <button type="button" class="btn btn-sm" id="fcNextBtn">下一張</button>
+            </div>
+            <button type="button" class="btn btn-accent btn-sm" id="fcToggleMasterBtn">標記為已熟記</button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Diagnostic Dashboard -->
+    <section class="stats-section" aria-label="學習診斷與統計">
+      <div class="card">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+          目前筆記解析與複習進度
+        </h2>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">萃取核心概念數</div>
+            <div class="kpi-val" id="kpiConcepts">0 條</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">總生成練習題數</div>
+            <div class="kpi-val" id="kpiQuestions">0 題</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">整體作答正確率</div>
+            <div class="kpi-val" id="kpiAccuracy">0%</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">閃卡熟記完成率</div>
+            <div class="kpi-val" id="kpiMastery">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          各題型即時測驗表現（Chart.js）
+        </h2>
+        <div class="chart-box">
+          <canvas id="diagChart" aria-label="各題型測驗正確率圖表"></canvas>
         </div>
       </div>
     </section>
 
     <footer>
       <span>課程：GC__6753AB 人工智慧概論AB（115上）期末專題</span>
-      <span>製作者：白承潤（411534013）｜純前端文字萃取與互動複習系統</span>
+      <span>製作者：白承潤（411534013）｜6 科複習題庫 × 5 種學習模式 × Chart.js 診斷</span>
     </footer>
   </main>
 
   <script>
     const sampleNotes = {
       calc: `極限（Limit）：描述當自變數趨近某個值時，函數值的逼近趨勢，是微積分建立連續與微分的基礎。
+單邊極限存在定理：函數在某點極限存在的充要條件，是左極限與右極限都存在且兩者相等。
+連續性（Continuity）：函數在某一點滿足該點有定義、極限存在、且極限值等於函數值三個條件時稱為連續。
+中間值定理（IVT）：若函數在閉區間連續，則區間端點函數值之間的任何數值，必至少存在一個點對應到該值。
 導數（Derivative）：函數在某一點的瞬時變化率，幾何意義上代表該點切線的斜率。
 連鎖律（Chain Rule）：計算合成函數微分的核心法則，做法是先對外層函數微分，再乘上內層函數的導數。
-連續性（Continuity）：函數在某一點滿足「該點有定義、極限存在、且極限值等於函數值」三個條件時稱為連續。
-定積分（Definite Integral）：用來計算函數曲線與 x 軸之間的有向面積，可透過反導數計算。
-微積分基本定理（Fundamental Theorem of Calculus）：建立微分與積分之間的互逆關係，將定積分計算轉化為求反導數的差值。`,
+羅必達法則（L'Hôpital's Rule）：當極限呈現 0/0 或 ∞/∞ 不定型時，可對分子與分母分別微分後再求極限。
+均值定理（MVT）：若函數在閉區間連續且開區間可微，則區間內必存在一點其切線斜率等於端點連線斜率。
+定積分（Definite Integral）：用來計算函數曲線與 x 軸之間的有向面積，可透過黎曼和取極限來定義。
+微積分基本定理（FTC）：建立微分與積分之間的互逆關係，將定積分計算轉化為求反導數在上下限的差值。`,
       econ: `需求法則（Law of Demand）：在其他條件不變的情況下，商品價格上升時，消費者對該商品的需求量會下降，兩者呈現反向關係。
 供給法則（Law of Supply）：在其他條件不變下，商品價格上升時，生產者願意提供的供給量會增加，呈現正向關係。
 市場均衡（Market Equilibrium）：供給量等於需求量時的狀態，此時的價格稱為均衡價格，市場上既沒有超額供給也沒有超額需求。
 機會成本（Opportunity Cost）：做出某項選擇時，所必須放棄的其他替代方案中價值最高的那一項。
-需求價格彈性（Price Elasticity of Demand）：用來衡量價格變動百分之一時，需求量會變動多少百分比的敏感程度；民生必需品的彈性通常較小。
-邊際效用遞減法則：隨著消費同一種商品的數量持續增加，每多消費一單位所帶來的額外滿足感會逐漸減少。`,
-      acct: `會計恆等式（Accounting Equation）：資產等於負債加上權益，是編製資產負債表與複式簿記的基礎。
+需求價格彈性（PED）：用來衡量價格變動百分之一時，需求量會變動多少百分比的敏感程度；民生必需品的彈性通常較小。
+邊際效用遞減法則：隨著消費同一種商品的數量持續增加，每多消費一單位所帶來的額外滿足感會逐漸減少。
+消費者剩餘（Consumer Surplus）：消費者願意支付的最高價格減去實際支付市場價格後的差額，代表買方的淨利益。
+價格上限（Price Ceiling）：政府規定市場交易不得高於某一法定最高價格，若低於均衡價格會造成市場供不應求與短缺。
+完全競爭市場（Perfect Competition）：市場上有大量買賣雙方、產品完全同質且廠商自由進出，單一廠商只是價格接受者。
+外部性（Externality）：經濟活動對交易雙方以外的第三人造成未反映在市場價格上的利益或損害，例如工廠排放廢氣。`,
+      acct: `會計恆等式（Accounting Equation）：資產等於負債加上權益，是編製資產負債表與複式簿記的核心基礎。
 借貸法則（Debit and Credit Rules）：資產與費損增加記借方、減少記貸方；負債、權益與收益增加記貸方、減少記借方。
 權責發生制（Accrual Basis）：收入於賺得時認列、費用於發生時認列，而非僅依現金收付時間點入帳。
+現金基礎（Cash Basis）：僅於實際收到現金時認列收入、支付現金時認列費用，較無法反映真實經營績效。
+日記帳（Journal）：依照交易發生的時間先後順序，記錄每筆會計分錄的原始帳簿，又稱序時帳。
+過帳（Posting）：將日記帳上的分錄金額分別轉記到總分類帳各個對應會計科目的過程。
 試算表（Trial Balance）：定期彙總所有總分類帳科目的借貸餘額，用來檢查借方總額是否等於貸方總額。
-損益表（Income Statement）：報導企業在特定期間內的收入、費用與本期淨利或淨損的財務報表。
-資產負債表（Balance Sheet）：反映企業在特定時點所擁有的資產、負債與股東權益狀況的靜態報表。`
+期末調整分錄（Adjusting Entries）：期末為了讓收入與費用歸屬正確會計期間，針對應計項目與遞延項目所做的修正分錄。
+損益表（Income Statement）：報導企業在特定一段期間內的收入、費用與本期淨利或淨損的動態財務報表。
+資產負債表（Balance Sheet）：反映企業在特定某個時點所擁有的資產、負債與權益狀況的靜態財務報表。`,
+      stats: `平均數（Mean）：將所有觀察值加總後除以樣本總數，容易受到極端值或離群值的拉動影響。
+中位數（Median）：將資料由小到大排序後位於正中間的數值，對極端值較不敏感，適合用來描述偏態分布。
+標準差（Standard Deviation）：衡量資料相對於平均數分散程度的指標，數值越大代表資料波動越大。
+常態分佈（Normal Distribution）：呈現左右對稱鐘形曲線的機率分佈，平均數、中位數與眾數三者重合於中心。
+中央極限定理（CLT）：當樣本數足夠大時，不論母體原本為何種分佈，樣本平均數的抽樣分佈都會趨近常態分佈。
+信賴區間（Confidence Interval）：利用樣本統計量估計母體參數可能落入的範圍區間，常用信心水準為 95%。
+虛無假設（Null Hypothesis）：統計檢定中預設「沒有差異或沒有效果」的基準陳述，符號通常記為 H0。
+p 值（p-value）：在虛無假設成立的前提下，觀察到目前樣本結果或更極端結果的機率；小於顯著水準時拒絕 H0。
+相關係數（Correlation）：衡量兩變數之間線性關係強度與方向的指標，數值介於 -1 與 +1 之間，但相關不等於因果。`,
+      ai: `監督式學習（Supervised Learning）：利用帶有正確答案標籤的資料進行訓練，常見任務包含分類與迴歸預測。
+非監督式學習（Unsupervised Learning）：資料沒有事先標記答案，讓模型自行找出資料中的群聚結構或關聯性。
+過擬合（Overfitting）：模型把訓練資料背得太熟連雜訊也學進去，導致遇到沒看過的測試資料時準確率反而下降。
+欠擬合（Underfitting）：模型過於簡單未能學到資料中的主要規律，無論在訓練集或測試集表現都不佳。
+訓練集與測試集切分：為了客觀評估模型泛化能力，必須將資料分成訓練與測試兩部分，避免既當球員又當裁判。
+卷積神經網路（CNN）：擅長處理影像與空間特徵的深度學習架構，MobileNet 即是適合在瀏覽器運行的輕量模型。
+大型語言模型（LLM）：透過海量文本預訓練與 Transformer 注意力機制，能夠進行文字生成、摘要與問答的模型。
+AI 幻覺（AI Hallucination）：生成式 AI 有時會以極流暢的語氣編造不存在的事實、文獻或數據，需要人工查證。
+Prompt Engineering（提示工程）：透過設計清楚的角色、任務與範例格式，引導語言模型輸出更準確可靠的答案。`,
+      eng: `ubiquitous（無所不在的）：形容某項事物或科技隨處可見、幾乎同時存在於各個角落，例如智慧型手機。
+mitigate（減輕、緩和）：使不良狀況、風險或衝擊的嚴重程度降低，常見搭配如 mitigate risk。
+feasible（可行的、行得通的）：指計畫、方法或方案在現實條件下實際做得到且合理。
+ambiguous（模稜兩可的、含糊的）：語意或規則有兩種以上解釋空間，容易讓人產生誤解。
+empirical（實證的、經驗的）：指研究結論建立在實際觀察、實驗或數據證據之上，而非純粹推論。
+paradigm（典範、思維模式）：某個領域或時代大家共同遵循的核心理論架構或思考方式。
+discrepancy（差異、不一致）：兩筆本應相符的數據、報表或說法之間出現落差。
+sustainable（永續的、可持續的）：能夠長期維持而不耗盡資源或破壞環境的運作方式。`
     };
 
     const notesInput = document.getElementById('notesInput');
     const summaryList = document.getElementById('summaryList');
     const kwWrap = document.getElementById('kwWrap');
     const quizContainer = document.getElementById('quizContainer');
-    const quizScoreText = document.getElementById('quizScoreText');
+    const clozeContainer = document.getElementById('clozeContainer');
+    const tfContainer = document.getElementById('tfContainer');
     const engineStatus = document.getElementById('engineStatus');
     const geminiKeyInput = document.getElementById('geminiKeyInput');
 
-    let currentStudyData = { summary: [], keywords: [], quizzes: [], flashcards: [] };
-    let quizAnswers = {};
+    let currentStudyData = { summary: [], keywords: [], quizzes: [], clozes: [], tf: [], flashcards: [] };
+    let mcqAnswers = {};
+    let clozeAnswers = {};
+    let tfAnswers = {};
+    let masteredSet = new Set();
     let fcIndex = 0;
     let fcFlipped = false;
-
-    // Local extractive study generator (works 100% offline with zero API key)
-    function buildLocalStudyPack(rawText) {
-      const lines = rawText
-        .split(/\r?\n|(?<=[。！？])/)
-        .map((s) => s.trim())
-        .filter((s) => s.length >= 6);
-
-      const pairs = [];
-      const fallbackSentences = [];
-
-      lines.forEach((line) => {
-        const clean = line.replace(/^[-*•\d.\s]+/, '').trim();
-        const colonIdx = clean.search(/[:：]/);
-        if (colonIdx > 0 && colonIdx < 28) {
-          const term = clean.slice(0, colonIdx).trim();
-          const def = clean.slice(colonIdx + 1).trim();
-          if (term && def.length >= 4) {
-            pairs.push({ term, def, full: clean });
-            return;
-          }
-        }
-        fallbackSentences.push(clean);
-      });
-
-      // Rank sentences by keyword/length salience if needed
-      const summary = [];
-      pairs.forEach((p) => summary.push(`<strong>${escapeHtml(p.term)}</strong>：${escapeHtml(p.def)}`));
-      fallbackSentences.slice(0, Math.max(0, 6 - summary.length)).forEach((s) => {
-        summary.push(escapeHtml(s));
-      });
-
-      const keywords = pairs.map((p) => p.term);
-      if (keywords.length === 0) {
-        const matches = rawText.match(/[A-Za-z][A-Za-z0-9\s-]{2,20}|[\u4e00-\u9fa5]{2,6}(?=（|是|為|指)/g) || [];
-        matches.slice(0, 6).forEach((m) => {
-          if (!keywords.includes(m.trim())) keywords.push(m.trim());
-        });
-      }
-
-      // Build flashcards
-      const flashcards = pairs.length > 0
-        ? pairs.map((p) => ({ front: p.term, back: p.def }))
-        : lines.slice(0, 5).map((l, i) => ({ front: `重點概念 #${i + 1}`, back: l }));
-
-      // Build multiple-choice quizzes
-      const quizzes = [];
-      if (pairs.length >= 2) {
-        pairs.slice(0, 5).forEach((target, idx) => {
-          const distractors = pairs
-            .filter((_, i) => i !== idx)
-            .sort(() => Math.random() - 0.5)
-            .slice(0, 3)
-            .map((p) => p.term);
-          const options = [target.term, ...distractors].sort(() => Math.random() - 0.5);
-          quizzes.push({
-            question: `下列哪一個概念符合這個描述：「${target.def}」？`,
-            options,
-            answer: target.term,
-            explanation: `${target.term}：${target.def}`
-          });
-        });
-      } else {
-        // Fallback fill-in-the-blank style MCQ from sentences
-        lines.slice(0, 4).forEach((line) => {
-          const words = line.match(/[\u4e00-\u9fa5A-Za-z0-9]{2,8}/g) || [];
-          const pick = words.find((w) => w.length >= 3) || words[0];
-          if (!pick) return;
-          const masked = line.replace(pick, '（ ＿＿＿＿ ）');
-          const pool = ['演算法', '資料集', '模型訓練', '資訊查證', '統計分析', '系統設計'].filter((x) => x !== pick);
-          const options = [pick, ...pool.slice(0, 3)].sort(() => Math.random() - 0.5);
-          quizzes.push({
-            question: `請選出最適合填入空格的詞彙：${masked}`,
-            options,
-            answer: pick,
-            explanation: `原句重點：${line}`
-          });
-        });
-      }
-
-      return { summary, keywords, quizzes, flashcards };
-    }
-
-    async function buildGeminiStudyPack(rawText, apiKey) {
-      const prompt = `請把以下學生的課堂筆記整理為繁體中文 JSON（不要加 markdown 圍欄），格式為：
-{"summary":["重點1","重點2"],"keywords":["關鍵詞1"],"quizzes":[{"question":"題目","options":["選項A","選項B","選項C","選項D"],"answer":"正確選項文字","explanation":"簡短解析"}],"flashcards":[{"front":"名詞","back":"解釋"}]}
-請產生 4-6 條重點、4-5 題選擇題、4-6 張閃卡。筆記如下：\n${rawText}`;
-
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      });
-      if (!res.ok) throw new Error('API request failed');
-      const json = await res.json();
-      const text = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const cleaned = text.replace(/```json|```/g, '').trim();
-      const parsed = JSON.parse(cleaned);
-      return {
-        summary: (parsed.summary || []).map((s) => escapeHtml(s)),
-        keywords: parsed.keywords || [],
-        quizzes: parsed.quizzes || [],
-        flashcards: parsed.flashcards || []
-      };
-    }
+    let activeQuizSubset = null; // for "只重練錯題"
 
     function escapeHtml(str) {
       return String(str)
@@ -700,21 +824,223 @@
         .replace(/>/g, '&gt;');
     }
 
-    function renderStudyPack() {
-      // Summary
+    // Score sentence salience using term frequency + definition structure
+    function computeSalienceScores(items) {
+      const freq = {};
+      items.forEach((it) => {
+        const tokens = (it.full || '').match(/[\u4e00-\u9fa5]{2,4}|[A-Za-z]{3,}/g) || [];
+        tokens.forEach((t) => { freq[t] = (freq[t] || 0) + 1; });
+      });
+
+      return items.map((it) => {
+        const tokens = (it.full || '').match(/[\u4e00-\u9fa5]{2,4}|[A-Za-z]{3,}/g) || [];
+        const tfScore = tokens.reduce((acc, t) => acc + (freq[t] || 1), 0) / Math.max(1, tokens.length);
+        const hasDefBonus = it.term ? 1.5 : 0;
+        const raw = tfScore + hasDefBonus + Math.min(1.2, (it.full || '').length / 60);
+        return { ...it, salience: raw };
+      });
+    }
+
+    function buildLocalStudyPack(rawText) {
+      const lines = rawText
+        .split(/\r?\n|(?<=[。！？])/)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 6);
+
+      const rawItems = [];
+      const pairs = [];
+
+      lines.forEach((line) => {
+        const clean = line.replace(/^[-*•\d.\s]+/, '').trim();
+        const colonIdx = clean.search(/[:：]/);
+        if (colonIdx > 0 && colonIdx < 32) {
+          const term = clean.slice(0, colonIdx).trim();
+          const def = clean.slice(colonIdx + 1).trim();
+          if (term && def.length >= 4) {
+            const obj = { term, def, full: clean };
+            pairs.push(obj);
+            rawItems.push(obj);
+            return;
+          }
+        }
+        rawItems.push({ term: '', def: clean, full: clean });
+      });
+
+      const scored = computeSalienceScores(rawItems).sort((a, b) => b.salience - a.salience);
+      const maxS = scored[0]?.salience || 1;
+
+      const summary = scored.slice(0, 10).map((it) => {
+        const ratio = it.salience / maxS;
+        const level = ratio >= 0.85 ? 'high' : ratio >= 0.68 ? 'mid' : 'low';
+        const levelLabel = level === 'high' ? '必考核心' : level === 'mid' ? '重要概念' : '補充整理';
+        const body = it.term
+          ? `<strong>${escapeHtml(it.term)}</strong>：${escapeHtml(it.def)}`
+          : escapeHtml(it.full);
+        return { level, levelLabel, html: body };
+      });
+
+      const keywords = pairs.map((p) => p.term);
+      const flashcards = pairs.length > 0
+        ? pairs.map((p) => ({ front: p.term, back: p.def }))
+        : lines.slice(0, 8).map((l, i) => ({ front: `重點概念 #${i + 1}`, back: l }));
+
+      // 1. Multiple Choice Questions (up to 8)
+      const quizzes = [];
+      if (pairs.length >= 2) {
+        pairs.slice(0, 8).forEach((target, idx) => {
+          const distractors = pairs
+            .filter((_, i) => i !== idx)
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3)
+            .map((p) => p.term);
+          const options = [target.term, ...distractors].sort(() => Math.random() - 0.5);
+          quizzes.push({
+            id: `mcq-${idx}`,
+            question: `下列哪一個概念符合這個描述：「${target.def}」？`,
+            options,
+            answer: target.term,
+            explanation: `${target.term}：${target.def}`
+          });
+        });
+      }
+
+      // 2. Cloze Fill-in-the-Blank (up to 6)
+      const clozes = [];
+      pairs.slice(0, 6).forEach((target, idx) => {
+        // Strip parenthetical English for concise answer matching while showing hint
+        const shortAnswer = target.term.replace(/[（(][^）)]*[）)]/g, '').trim() || target.term;
+        clozes.push({
+          id: `cloze-${idx}`,
+          prompt: `（ ＿＿＿＿＿ ）：${target.def}`,
+          answer: shortAnswer,
+          fullAnswer: target.term,
+          hint: `共 ${shortAnswer.length} 個字，開頭為「${shortAnswer[0]}」`
+        });
+      });
+
+      // 3. True / False Questions (up to 6)
+      const tf = [];
+      if (pairs.length >= 2) {
+        pairs.slice(0, 6).forEach((target, idx) => {
+          const isTrue = idx % 2 === 0;
+          if (isTrue) {
+            tf.push({
+              id: `tf-${idx}`,
+              statement: `「${target.term}」是指：${target.def}`,
+              answer: true,
+              explanation: `正確！${target.term}：${target.def}`
+            });
+          } else {
+            const other = pairs[(idx + 1) % pairs.length];
+            tf.push({
+              id: `tf-${idx}`,
+              statement: `「${target.term}」是指：${other.def}`,
+              answer: false,
+              explanation: `錯誤！那是「${other.term}」的定義；「${target.term}」應為：${target.def}`
+            });
+          }
+        });
+      }
+
+      return { summary, keywords, quizzes, clozes, tf, flashcards };
+    }
+
+    async function buildGeminiStudyPack(rawText, apiKey) {
+      const prompt = `請將以下課堂筆記整理為繁體中文 JSON（不要加 markdown 圍欄），格式：
+{"summary":[{"level":"high","levelLabel":"必考核心","text":"概念：重點"}],"keywords":["名詞1"],"quizzes":[{"question":"題目","options":["A","B","C","D"],"answer":"A","explanation":"解析"}],"clozes":[{"prompt":"（＿）：描述","answer":"名詞","hint":"提示"}],"tf":[{"statement":"陳述句","answer":true,"explanation":"解析"}],"flashcards":[{"front":"名詞","back":"解釋"}]}
+筆記：\n${rawText}`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) throw new Error('Gemini API error');
+      const json = await res.json();
+      const text = (json.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/g, '').trim();
+      const p = JSON.parse(text);
+      return {
+        summary: (p.summary || []).map((s) => ({
+          level: s.level || 'high',
+          levelLabel: s.levelLabel || '核心重點',
+          html: escapeHtml(s.text || s)
+        })),
+        keywords: p.keywords || [],
+        quizzes: (p.quizzes || []).map((q, i) => ({ ...q, id: `gmcq-${i}` })),
+        clozes: (p.clozes || []).map((c, i) => ({ ...c, id: `gcloze-${i}`, fullAnswer: c.answer })),
+        tf: (p.tf || []).map((t, i) => ({ ...t, id: `gtf-${i}` })),
+        flashcards: p.flashcards || []
+      };
+    }
+
+    // Diagnostic Chart.js
+    const diagChart = new Chart(document.getElementById('diagChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['選擇題正確率', '填空題正確率', '是非題正確率', '閃卡熟記率'],
+        datasets: [{
+          label: '百分比 (%)',
+          data: [0, 0, 0, 0],
+          backgroundColor: ['#2563EB', '#059669', '#D97706', '#1E3A5F'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, max: 100, ticks: { callback: (v) => `${v}%` } } }
+      }
+    });
+
+    function updateDiagnostics() {
+      const mcqTotal = currentStudyData.quizzes.length;
+      const mcqRight = Object.values(mcqAnswers).filter((v) => v.isCorrect).length;
+      const mcqPct = mcqTotal ? Math.round((mcqRight / mcqTotal) * 100) : 0;
+
+      const clTotal = currentStudyData.clozes.length;
+      const clRight = Object.values(clozeAnswers).filter((v) => v.isCorrect).length;
+      const clPct = clTotal ? Math.round((clRight / clTotal) * 100) : 0;
+
+      const tfTotal = currentStudyData.tf.length;
+      const tfRight = Object.values(tfAnswers).filter((v) => v.isCorrect).length;
+      const tfPct = tfTotal ? Math.round((tfRight / tfTotal) * 100) : 0;
+
+      const fcTotal = currentStudyData.flashcards.length;
+      const fcPct = fcTotal ? Math.round((masteredSet.size / fcTotal) * 100) : 0;
+
+      const answeredTotal = Object.keys(mcqAnswers).length + Object.keys(clozeAnswers).length + Object.keys(tfAnswers).length;
+      const answeredRight = mcqRight + clRight + tfRight;
+      const overallAcc = answeredTotal ? Math.round((answeredRight / answeredTotal) * 100) : 0;
+
+      document.getElementById('kpiConcepts').textContent = `${currentStudyData.summary.length} 條`;
+      document.getElementById('kpiQuestions').textContent = `${mcqTotal + clTotal + tfTotal} 題`;
+      document.getElementById('kpiAccuracy').textContent = `${overallAcc}%`;
+      document.getElementById('kpiMastery').textContent = `${fcPct}%`;
+
+      diagChart.data.datasets[0].data = [mcqPct, clPct, tfPct, fcPct];
+      diagChart.update();
+    }
+
+    function renderAll() {
+      // 1. Summary
       summaryList.innerHTML = '';
       if (currentStudyData.summary.length === 0) {
-        summaryList.innerHTML = '<li class="summary-item">請先輸入筆記內容再點擊生成。</li>';
+        summaryList.innerHTML = '<li class="summary-item">請輸入或匯入筆記內容後點擊「分析並生成測驗」。</li>';
       } else {
         currentStudyData.summary.forEach((item) => {
           const li = document.createElement('li');
           li.className = 'summary-item';
-          li.innerHTML = item;
+          li.innerHTML = `
+            <div class="salience-row">
+              <span class="salience-pill salience-${item.level}">${item.levelLabel}</span>
+            </div>
+            <div>${item.html}</div>
+          `;
           summaryList.appendChild(li);
         });
       }
 
-      // Keywords
       kwWrap.innerHTML = '';
       currentStudyData.keywords.forEach((kw) => {
         const span = document.createElement('span');
@@ -723,41 +1049,42 @@
         kwWrap.appendChild(span);
       });
 
-      // Quizzes
-      quizAnswers = {};
-      renderQuizzes();
-
-      // Flashcards
+      mcqAnswers = {};
+      clozeAnswers = {};
+      tfAnswers = {};
+      masteredSet = new Set();
+      activeQuizSubset = null;
       fcIndex = 0;
       fcFlipped = false;
+
+      renderQuizzes();
+      renderClozes();
+      renderTF();
       renderFlashcard();
+      updateDiagnostics();
     }
 
     function renderQuizzes() {
       quizContainer.innerHTML = '';
-      const totalQ = currentStudyData.quizzes.length;
-      if (totalQ === 0) {
-        quizScoreText.textContent = '答對題數：0 / 0';
-        quizContainer.innerHTML = '<p class="card-sub">筆記內容太短，請輸入至少 2 句以上再出題。</p>';
+      const list = activeQuizSubset || currentStudyData.quizzes;
+      const total = currentStudyData.quizzes.length;
+      const right = Object.values(mcqAnswers).filter((v) => v.isCorrect).length;
+      document.getElementById('quizScoreText').textContent = `選擇題答對：${right} / ${total}`;
+
+      if (list.length === 0) {
+        quizContainer.innerHTML = '<p class="card-sub">目前沒有需要練習的題目（請輸入至少 2 條「名詞：解釋」筆記）。</p>';
         return;
       }
 
-      const correctCount = Object.values(quizAnswers).filter((v) => v.isCorrect).length;
-      quizScoreText.textContent = `答對題數：${correctCount} / ${totalQ}`;
-
-      currentStudyData.quizzes.forEach((q, qIdx) => {
+      list.forEach((q, idx) => {
         const box = document.createElement('div');
         box.className = 'quiz-card';
-
-        const qTitle = document.createElement('div');
-        qTitle.className = 'quiz-q';
-        qTitle.textContent = `Q${qIdx + 1}. ${q.question}`;
-        box.appendChild(qTitle);
+        box.innerHTML = `<div class="quiz-q">Q${idx + 1}. ${escapeHtml(q.question)}</div>`;
 
         const optWrap = document.createElement('div');
         optWrap.className = 'quiz-options';
+        const answered = mcqAnswers[q.id];
 
-        const answered = quizAnswers[qIdx];
         q.options.forEach((opt) => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -769,8 +1096,9 @@
             else if (opt === answered.chosen && !answered.isCorrect) btn.classList.add('wrong');
           }
           btn.addEventListener('click', () => {
-            quizAnswers[qIdx] = { chosen: opt, isCorrect: opt === q.answer };
+            mcqAnswers[q.id] = { chosen: opt, isCorrect: opt === q.answer };
             renderQuizzes();
+            updateDiagnostics();
           });
           optWrap.appendChild(btn);
         });
@@ -779,13 +1107,126 @@
         if (answered) {
           const fb = document.createElement('div');
           fb.className = 'quiz-feedback';
-          fb.textContent = answered.isCorrect
-            ? `答對了！${q.explanation}`
-            : `再看一次重點：${q.explanation}`;
+          fb.textContent = answered.isCorrect ? `答對了！${q.explanation}` : `再看一次：${q.explanation}`;
           box.appendChild(fb);
         }
-
         quizContainer.appendChild(box);
+      });
+    }
+
+    function renderClozes() {
+      clozeContainer.innerHTML = '';
+      const list = currentStudyData.clozes;
+      const right = Object.values(clozeAnswers).filter((v) => v.isCorrect).length;
+      document.getElementById('clozeScoreText').textContent = `填空題答對：${right} / ${list.length}`;
+
+      if (list.length === 0) {
+        clozeContainer.innerHTML = '<p class="card-sub">目前沒有可出題的定義句。</p>';
+        return;
+      }
+
+      list.forEach((c, idx) => {
+        const box = document.createElement('div');
+        box.className = 'quiz-card';
+        box.innerHTML = `<div class="quiz-q">填空 ${idx + 1}. ${escapeHtml(c.prompt)}</div>`;
+
+        const row = document.createElement('div');
+        row.className = 'cloze-row';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'cloze-input';
+        input.placeholder = '輸入名詞答案...';
+        const prev = clozeAnswers[c.id];
+        if (prev) input.value = prev.input;
+
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'btn btn-primary btn-sm';
+        checkBtn.textContent = '檢查答案';
+        checkBtn.addEventListener('click', () => {
+          const val = input.value.trim();
+          if (!val) return;
+          const norm = (s) => s.toLowerCase().replace(/\s+/g, '');
+          const ok = norm(val) === norm(c.answer) || norm(c.fullAnswer).includes(norm(val)) && val.length >= 2;
+          clozeAnswers[c.id] = { input: val, isCorrect: ok };
+          renderClozes();
+          updateDiagnostics();
+        });
+
+        const hintBtn = document.createElement('button');
+        hintBtn.type = 'button';
+        hintBtn.className = 'btn btn-sm';
+        hintBtn.textContent = '看提示';
+        hintBtn.addEventListener('click', () => {
+          fb.textContent = `提示：${c.hint}`;
+        });
+
+        row.appendChild(input);
+        row.appendChild(checkBtn);
+        row.appendChild(hintBtn);
+        box.appendChild(row);
+
+        const fb = document.createElement('div');
+        fb.className = 'quiz-feedback';
+        if (prev) {
+          fb.style.color = prev.isCorrect ? '#15803D' : '#DC2626';
+          fb.textContent = prev.isCorrect
+            ? `答對了！正確概念是「${c.fullAnswer}」`
+            : `再想一下！正確答案是「${c.fullAnswer}」`;
+        }
+        box.appendChild(fb);
+        clozeContainer.appendChild(box);
+      });
+    }
+
+    function renderTF() {
+      tfContainer.innerHTML = '';
+      const list = currentStudyData.tf;
+      const right = Object.values(tfAnswers).filter((v) => v.isCorrect).length;
+      document.getElementById('tfScoreText').textContent = `是非題答對：${right} / ${list.length}`;
+
+      if (list.length === 0) {
+        tfContainer.innerHTML = '<p class="card-sub">目前沒有是非題可作答。</p>';
+        return;
+      }
+
+      list.forEach((t, idx) => {
+        const box = document.createElement('div');
+        box.className = 'quiz-card';
+        box.innerHTML = `<div class="quiz-q">是非 ${idx + 1}. ${escapeHtml(t.statement)}</div>`;
+
+        const row = document.createElement('div');
+        row.className = 'tf-options';
+        const answered = tfAnswers[t.id];
+
+        [{ val: true, label: 'O（正確）' }, { val: false, label: 'X（錯誤）' }].forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn';
+          btn.style.textAlign = 'center';
+          btn.textContent = opt.label;
+          if (answered) {
+            btn.disabled = true;
+            if (opt.val === t.answer) btn.classList.add('correct');
+            else if (opt.val === answered.chosen && !answered.isCorrect) btn.classList.add('wrong');
+          }
+          btn.addEventListener('click', () => {
+            tfAnswers[t.id] = { chosen: opt.val, isCorrect: opt.val === t.answer };
+            renderTF();
+            updateDiagnostics();
+          });
+          row.appendChild(btn);
+        });
+        box.appendChild(row);
+
+        if (answered) {
+          const fb = document.createElement('div');
+          fb.className = 'quiz-feedback';
+          fb.textContent = t.explanation;
+          box.appendChild(fb);
+        }
+        tfContainer.appendChild(box);
       });
     }
 
@@ -795,6 +1236,10 @@
       const hint = document.getElementById('fcHint');
       const main = document.getElementById('fcMain');
       const counter = document.getElementById('fcCounter');
+      const masterText = document.getElementById('fcMasterText');
+      const masterBtn = document.getElementById('fcToggleMasterBtn');
+
+      masterText.textContent = `閃卡已熟記：${masteredSet.size} / ${list.length}`;
 
       if (!list || list.length === 0) {
         box.classList.remove('flipped');
@@ -805,10 +1250,14 @@
       }
 
       const card = list[fcIndex];
+      const isMastered = masteredSet.has(card.front);
       box.classList.toggle('flipped', fcFlipped);
-      hint.textContent = fcFlipped ? '背面｜重點解釋（點擊翻回正面）' : '正面｜專有名詞（點擊翻面）';
+      hint.textContent = fcFlipped
+        ? '背面｜重點解釋（點擊翻回正面）'
+        : `正面｜專有名詞${isMastered ? '（已熟記）' : ''}（點擊翻面）`;
       main.textContent = fcFlipped ? card.back : card.front;
       counter.textContent = `${fcIndex + 1} / ${list.length}`;
+      masterBtn.textContent = isMastered ? '取消熟記標記' : '標記為已熟記';
     }
 
     async function handleGenerate() {
@@ -816,27 +1265,27 @@
       const apiKey = geminiKeyInput.value.trim();
 
       if (!text) {
-        currentStudyData = { summary: [], keywords: [], quizzes: [], flashcards: [] };
-        renderStudyPack();
+        currentStudyData = { summary: [], keywords: [], quizzes: [], clozes: [], tf: [], flashcards: [] };
+        renderAll();
         return;
       }
 
       if (apiKey) {
-        engineStatus.textContent = '正在使用 Gemini API 生成重點與題目...';
+        engineStatus.textContent = '正在使用 Gemini API 生成重點與多元測驗...';
         try {
           currentStudyData = await buildGeminiStudyPack(text, apiKey);
           engineStatus.textContent = '目前模式：Gemini 2.5 Flash 生成完成';
-          renderStudyPack();
+          renderAll();
           return;
-        } catch (err) {
-          engineStatus.textContent = 'Gemini API 呼叫失敗，已自動切換為本機萃取引擎';
+        } catch {
+          engineStatus.textContent = 'Gemini API 呼叫失敗，已切換為本機 TF-IDF 引擎';
         }
       } else {
-        engineStatus.textContent = '目前模式：本機關鍵句萃取引擎（免 Key 即時生成）';
+        engineStatus.textContent = '目前模式：本機 TF-IDF 權重萃取引擎（免 Key 即時生成）';
       }
 
       currentStudyData = buildLocalStudyPack(text);
-      renderStudyPack();
+      renderAll();
     }
 
     // Event bindings
@@ -847,6 +1296,18 @@
         notesInput.value = sampleNotes[btn.dataset.sample];
         handleGenerate();
       });
+    });
+
+    document.getElementById('noteFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+        notesInput.value = ev.target.result;
+        handleGenerate();
+      };
+      reader.readAsText(file, 'UTF-8');
     });
 
     document.getElementById('generateBtn').addEventListener('click', handleGenerate);
@@ -866,7 +1327,32 @@
     });
 
     document.getElementById('resetQuizBtn').addEventListener('click', () => {
-      handleGenerate();
+      mcqAnswers = {};
+      activeQuizSubset = null;
+      currentStudyData.quizzes = buildLocalStudyPack(notesInput.value).quizzes;
+      renderQuizzes();
+      updateDiagnostics();
+    });
+
+    document.getElementById('retryWrongBtn').addEventListener('click', () => {
+      const wrongOnes = currentStudyData.quizzes.filter((q) => mcqAnswers[q.id] && !mcqAnswers[q.id].isCorrect);
+      if (wrongOnes.length === 0) return;
+      wrongOnes.forEach((q) => { delete mcqAnswers[q.id]; });
+      activeQuizSubset = wrongOnes;
+      renderQuizzes();
+      updateDiagnostics();
+    });
+
+    document.getElementById('resetClozeBtn').addEventListener('click', () => {
+      clozeAnswers = {};
+      renderClozes();
+      updateDiagnostics();
+    });
+
+    document.getElementById('resetTfBtn').addEventListener('click', () => {
+      tfAnswers = {};
+      renderTF();
+      updateDiagnostics();
     });
 
     document.getElementById('flashcardBox').addEventListener('click', () => {
@@ -899,19 +1385,44 @@
       renderFlashcard();
     });
 
+    document.getElementById('fcToggleMasterBtn').addEventListener('click', () => {
+      const card = currentStudyData.flashcards[fcIndex];
+      if (!card) return;
+      if (masteredSet.has(card.front)) masteredSet.delete(card.front);
+      else masteredSet.add(card.front);
+      renderFlashcard();
+      updateDiagnostics();
+    });
+
+    document.getElementById('fcShuffleBtn').addEventListener('click', () => {
+      currentStudyData.flashcards.sort(() => Math.random() - 0.5);
+      fcIndex = 0;
+      fcFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('fcResetMasterBtn').addEventListener('click', () => {
+      masteredSet.clear();
+      renderFlashcard();
+      updateDiagnostics();
+    });
+
     document.getElementById('exportMdBtn').addEventListener('click', () => {
       const strip = (html) => html.replace(/<[^>]+>/g, '');
       const md = [
         '# 考前讀書重點整理',
         '',
-        '## 關鍵名詞',
+        '## 核心名詞',
         currentStudyData.keywords.map((k) => `- ${k}`).join('\n'),
         '',
-        '## 整理重點',
-        currentStudyData.summary.map((s) => `- ${strip(s)}`).join('\n'),
+        '## 重要度整理重點',
+        currentStudyData.summary.map((s) => `- [${s.levelLabel}] ${strip(s.html)}`).join('\n'),
         '',
-        '## 自我測驗題目',
-        currentStudyData.quizzes.map((q, i) => `${i + 1}. ${q.question}\n   - 正確答案：${q.answer}`).join('\n')
+        '## 選擇題自我測驗',
+        currentStudyData.quizzes.map((q, i) => `${i + 1}. ${q.question}\n   - 正確答案：${q.answer}`).join('\n'),
+        '',
+        '## 填空題練習',
+        currentStudyData.clozes.map((c, i) => `${i + 1}. ${c.prompt} → **${c.fullAnswer}**`).join('\n')
       ].join('\n');
 
       const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
