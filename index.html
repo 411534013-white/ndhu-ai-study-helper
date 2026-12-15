@@ -562,7 +562,7 @@
     <section class="hero">
       <h1>貼上或匯入筆記，一鍵生成「重點權重、選擇／填空／是非測驗與記憶閃卡」</h1>
       <p>
-        內建 <strong>6 大常見大一科目題庫</strong> 與 <strong>本機 TF-IDF 關鍵句權重演算法</strong>，免連網、免 API Key 即可自動拆解概念並生成 5 種複習模式與學習診斷圖表。
+        內建 <strong>5 大常見大一科目題庫</strong> 與 <strong>本機 TF-IDF 關鍵句權重演算法</strong>，免連網、免 API Key 即可自動拆解概念並生成 5 種複習模式與學習診斷圖表。
       </p>
     </section>
 
@@ -576,14 +576,13 @@
           </svg>
           1. 選擇科目題庫或貼上／上傳筆記
         </h2>
-        <p class="card-sub">支援 6 科完整複習範例，也可貼入自己的筆記或上傳 <code>.txt</code> / <code>.md</code>。</p>
+        <p class="card-sub">支援 5 科完整複習範例，也可貼入自己的筆記或上傳 <code>.txt</code> / <code>.md</code>。</p>
 
         <div class="presets" role="group" aria-label="筆記範例科目">
           <button type="button" class="preset-btn active" data-sample="calc">微積分</button>
           <button type="button" class="preset-btn" data-sample="econ">個體經濟學</button>
           <button type="button" class="preset-btn" data-sample="acct">會計學</button>
           <button type="button" class="preset-btn" data-sample="stats">統計學基礎</button>
-          <button type="button" class="preset-btn" data-sample="ai">人工智慧概念</button>
           <button type="button" class="preset-btn" data-sample="eng">英文核心字彙</button>
         </div>
 
@@ -735,7 +734,7 @@
 
     <footer>
       <span>課程：GC__6753AB 人工智慧概論AB（115上）期末專題</span>
-      <span>製作者：白承潤（411534013）｜6 科複習題庫 × 5 種學習模式 × Chart.js 診斷</span>
+      <span>製作者：白承潤（411534013）｜5 科複習題庫 × 5 種學習模式 × Chart.js 診斷</span>
     </footer>
   </main>
 
@@ -780,15 +779,6 @@
 虛無假設（Null Hypothesis）：統計檢定中預設「沒有差異或沒有效果」的基準陳述，符號通常記為 H0。
 p 值（p-value）：在虛無假設成立的前提下，觀察到目前樣本結果或更極端結果的機率；小於顯著水準時拒絕 H0。
 相關係數（Correlation）：衡量兩變數之間線性關係強度與方向的指標，數值介於 -1 與 +1 之間，但相關不等於因果。`,
-      ai: `監督式學習（Supervised Learning）：利用帶有正確答案標籤的資料進行訓練，常見任務包含分類與迴歸預測。
-非監督式學習（Unsupervised Learning）：資料沒有事先標記答案，讓模型自行找出資料中的群聚結構或關聯性。
-過擬合（Overfitting）：模型把訓練資料背得太熟連雜訊也學進去，導致遇到沒看過的測試資料時準確率反而下降。
-欠擬合（Underfitting）：模型過於簡單未能學到資料中的主要規律，無論在訓練集或測試集表現都不佳。
-訓練集與測試集切分：為了客觀評估模型泛化能力，必須將資料分成訓練與測試兩部分，避免既當球員又當裁判。
-卷積神經網路（CNN）：擅長處理影像與空間特徵的深度學習架構，MobileNet 即是適合在瀏覽器運行的輕量模型。
-大型語言模型（LLM）：透過海量文本預訓練與 Transformer 注意力機制，能夠進行文字生成、摘要與問答的模型。
-AI 幻覺（AI Hallucination）：生成式 AI 有時會以極流暢的語氣編造不存在的事實、文獻或數據，需要人工查證。
-Prompt Engineering（提示工程）：透過設計清楚的角色、任務與範例格式，引導語言模型輸出更準確可靠的答案。`,
       eng: `ubiquitous（無所不在的）：形容某項事物或科技隨處可見、幾乎同時存在於各個角落，例如智慧型手機。
 mitigate（減輕、緩和）：使不良狀況、風險或衝擊的嚴重程度降低，常見搭配如 mitigate risk。
 feasible（可行的、行得通的）：指計畫、方法或方案在現實條件下實際做得到且合理。
